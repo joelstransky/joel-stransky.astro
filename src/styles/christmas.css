@@ -1,0 +1,250 @@
+/* ==========================================================================
+   Christmas Sub-Theme
+   Extends and decorates the site for Christmas without altering base tokens.
+   Only active when [data-subtheme="christmas"] is present on <html>.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Theme Variable Overrides (Scoped strictly to data-subtheme="christmas")
+   -------------------------------------------------------------------------- */
+
+/* Light Mode Christmas: Crisp Alpine Snow & Frosted Sky */
+html[data-subtheme="christmas"] {
+  --surface-primary: #eaf2fb;
+  --surface-secondary: rgba(255, 255, 255, 0.68);
+  --surface-tertiary: #dce9f8;
+  --surface-inverse: #0c1b2e;
+
+  --foreground-primary: #0f2238;
+  --foreground-secondary: #37516d;
+  --foreground-muted: #6c85a1;
+  --foreground-inverse: #ffffff;
+
+  --border-primary: #bfd7f0;
+  --border-subtle: rgba(147, 197, 253, 0.45);
+  --border-card: rgba(147, 197, 253, 0.75);
+  --powder-blue: #60a5fa;
+
+  --accent-primary: #dc2626;
+  --accent-secondary: #15803d;
+  --accent-tertiary: #b45309;
+
+  --frost-surface: rgba(255, 255, 255, 0.66);
+  --frost-featured-surface: rgba(255, 255, 255, 0.72);
+  --frost-border: rgba(186, 224, 255, 0.85);
+  --frost-border-hover: rgba(125, 211, 252, 0.95);
+  --frost-highlight: rgba(255, 255, 255, 0.92);
+  --frost-inner-glow: rgba(186, 230, 253, 0.42);
+  --frost-outer-shadow: 0 8px 30px rgba(30, 64, 115, 0.08), 0 0 18px rgba(186, 230, 253, 0.45);
+  --frost-outer-shadow-hover: 0 12px 36px rgba(30, 64, 115, 0.14), 0 0 28px rgba(125, 211, 252, 0.65);
+  --frost-crystal-color: rgba(96, 165, 250, 0.48);
+  --frost-corner-mist: rgba(255, 255, 255, 0.85);
+}
+
+/* Dark Mode Christmas: Starry Winter Night, Evergreen Pine & Glacial Frost */
+html[data-subtheme="christmas"].dark {
+  --surface-primary: #060e1a;
+  --surface-secondary: rgba(16, 33, 56, 0.56);
+  --surface-tertiary: #142a46;
+  --surface-inverse: #040912;
+
+  --foreground-primary: #f2f8ff;
+  --foreground-secondary: #c2d7ef;
+  --foreground-muted: #6e8bad;
+  --foreground-inverse: #ffffff;
+
+  --border-primary: #203c5e;
+  --border-subtle: rgba(147, 197, 253, 0.18);
+  --border-card: rgba(186, 230, 253, 0.36);
+  --powder-blue: #7dd3fc;
+
+  --accent-primary: #f87171;
+  --accent-secondary: #34d399;
+  --accent-tertiary: #fbbf24;
+
+  --frost-surface: rgba(15, 32, 54, 0.54);
+  --frost-featured-surface: rgba(16, 36, 62, 0.58);
+  --frost-border: rgba(186, 230, 253, 0.38);
+  --frost-border-hover: rgba(224, 242, 254, 0.68);
+  --frost-highlight: rgba(224, 242, 254, 0.32);
+  --frost-inner-glow: rgba(186, 230, 253, 0.16);
+  --frost-outer-shadow: 0 8px 32px rgba(2, 8, 20, 0.45), 0 0 20px rgba(125, 211, 252, 0.12);
+  --frost-outer-shadow-hover: 0 12px 40px rgba(2, 8, 20, 0.55), 0 0 28px rgba(186, 230, 253, 0.28);
+  --frost-crystal-color: rgba(224, 242, 254, 0.45);
+  --frost-corner-mist: rgba(186, 230, 253, 0.22);
+}
+
+/* --------------------------------------------------------------------------
+   2. Transparent Content Stacking so Snow Falls Behind Frosted Cards
+   -------------------------------------------------------------------------- */
+
+html[data-subtheme="christmas"] body {
+  background-color: var(--surface-primary);
+}
+
+html[data-subtheme="christmas"] header,
+html[data-subtheme="christmas"] main,
+html[data-subtheme="christmas"] footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* Let body's smooth winter sky + falling snow show behind main content */
+html[data-subtheme="christmas"] main {
+  background-color: transparent !important;
+}
+
+/* Subtle frosted header & footer bars */
+html[data-subtheme="christmas"] header,
+html[data-subtheme="christmas"] footer {
+  background-color: rgba(234, 242, 251, 0.72) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+html[data-subtheme="christmas"].dark header,
+html[data-subtheme="christmas"].dark footer {
+  background-color: rgba(6, 14, 26, 0.68) !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. Card Frost Treatment (Frosted Glass, Rime Edges & Ice Crystal Sheen)
+   -------------------------------------------------------------------------- */
+
+html[data-subtheme="christmas"] figure.portfolio-card {
+  background: var(--frost-surface) !important;
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  border-color: var(--frost-border) !important;
+  box-shadow:
+    inset 0 1px 0 var(--frost-highlight),
+    inset 0 0 28px var(--frost-inner-glow),
+    inset 0 -1px 0 rgba(125, 211, 252, 0.2),
+    var(--frost-outer-shadow);
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease,
+    background-color 0.3s ease;
+}
+
+html[data-subtheme="christmas"] figure.portfolio-card.portfolio-card--featured {
+  background: var(--frost-featured-surface) !important;
+}
+
+html[data-subtheme="christmas"] figure.portfolio-card:hover {
+  border-color: var(--frost-border-hover) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 0 36px var(--frost-inner-glow),
+    inset 0 -1px 0 rgba(186, 230, 253, 0.35),
+    var(--frost-outer-shadow-hover);
+}
+
+html[data-subtheme="christmas"] figure.portfolio-card > :not(.christmas-frost-overlay) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Inner Frost Glaze: creeping rime frost at corners + diagonal ice-glass sheen */
+.christmas-frost-overlay {
+  display: none;
+  pointer-events: none;
+}
+
+html[data-subtheme="christmas"] .christmas-frost-overlay {
+  display: block;
+  background-image:
+    /* Top-left rime frost bloom */
+    radial-gradient(ellipse 46% 42% at 0% 0%, var(--frost-corner-mist) 0%, transparent 72%),
+    /* Top-right rime frost bloom */
+    radial-gradient(ellipse 38% 36% at 100% 0%, var(--frost-corner-mist) 0%, transparent 68%),
+    /* Bottom-right rime frost bloom */
+    radial-gradient(ellipse 44% 40% at 100% 100%, var(--frost-corner-mist) 0%, transparent 72%),
+    /* Bottom-left soft frost tint */
+    radial-gradient(ellipse 32% 30% at 0% 100%, var(--frost-corner-mist) 0%, transparent 65%),
+    /* Crisp diagonal frosted-glass sheen */
+    linear-gradient(
+      125deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.03) 32%,
+      transparent 48%,
+      rgba(186, 230, 253, 0.07) 100%
+    );
+}
+
+/* Frost ice-crystal SVG corner color */
+.christmas-frost-crystal {
+  color: var(--frost-crystal-color);
+}
+
+/* Soft snow-cap highlight strip along the top edge of frosted cards */
+html[data-subtheme="christmas"] .christmas-snow-rim {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(224, 242, 254, 0.2) 25%,
+    rgba(255, 255, 255, 0.45) 55%,
+    rgba(224, 242, 254, 0.15) 80%,
+    rgba(255, 255, 255, 0.5) 100%
+  );
+}
+
+/* Gentle frosty glow on headings */
+html[data-subtheme="christmas"].dark h1,
+html[data-subtheme="christmas"].dark h2 {
+  text-shadow: 0 0 26px rgba(186, 230, 253, 0.2);
+}
+
+/* --------------------------------------------------------------------------
+   4. Christmas Decoration Visibility & Toggle Styling
+   -------------------------------------------------------------------------- */
+
+.christmas-decoration {
+  display: none !important;
+}
+
+html[data-subtheme="christmas"] .christmas-decoration {
+  display: inline-flex !important;
+}
+
+.christmas-layer {
+  display: none;
+  pointer-events: none;
+}
+
+html[data-subtheme="christmas"] .christmas-layer {
+  display: block;
+}
+
+/* Active glow on the header snowflake toggle */
+html[data-subtheme="christmas"] .christmas-toggle {
+  color: #38bdf8;
+  filter: drop-shadow(0 0 6px rgba(125, 211, 252, 0.75));
+}
+
+html[data-subtheme="christmas"].dark .christmas-toggle {
+  color: #bae6fd;
+  filter: drop-shadow(0 0 8px rgba(186, 230, 253, 0.9));
+}
+
+@keyframes snowflake-shimmer {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: rotate(15deg) scale(1.06);
+    opacity: 1;
+  }
+}
+
+html[data-subtheme="christmas"] .christmas-toggle .christmas-snowflake-icon {
+  animation: snowflake-shimmer 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-subtheme="christmas"] .christmas-toggle .christmas-snowflake-icon {
+    animation: none !important;
+  }
+}

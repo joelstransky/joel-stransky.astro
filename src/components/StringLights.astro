@@ -1,0 +1,483 @@
+---
+// StringLights.astro
+// Re-usable decorative festive string lights that droop naturally around cards or containers.
+// Supports Christmas (red, green, white, blue, yellow) and Halloween palettes.
+
+interface Props {
+  theme?: 'christmas' | 'halloween'
+  mode?: 'full' | 'top'
+  showAlways?: boolean
+  class?: string
+  className?: string
+}
+
+const {
+  theme = 'christmas',
+  mode = 'full',
+  showAlways = false,
+  class: propClass = '',
+  className = '',
+} = Astro.props
+
+const customClass = propClass || className
+
+// Christmas Theme Palette: Red, Green, White, Blue, Yellow
+const RED = { color: '#ff2b2b', glow: 'rgba(255, 43, 43, 0.95)' }
+const GREEN = { color: '#18e066', glow: 'rgba(24, 224, 102, 0.95)' }
+const WHITE = { color: '#fff8e8', glow: 'rgba(255, 248, 232, 0.95)' }
+const BLUE = { color: '#2b9aff', glow: 'rgba(43, 154, 255, 0.95)' }
+const YELLOW = { color: '#ffd41a', glow: 'rgba(255, 212, 26, 0.95)' }
+
+// Halloween Theme Palette (preserved for reusability)
+const ORANGE = { color: '#ff7518', glow: 'rgba(255, 117, 24, 0.95)' }
+const PURPLE = { color: '#b026ff', glow: 'rgba(176, 38, 255, 0.95)' }
+
+const isChristmas = theme === 'christmas'
+
+// Clockwise Christmas cycle: Red -> Yellow -> Blue -> Green -> White
+const topBulbs = isChristmas
+  ? [
+      { ...YELLOW, anim: 'xmas-1', delay: '0.2s', left: '17%' },
+      { ...BLUE, anim: 'xmas-2', delay: '0.8s', left: '50%' },
+      { ...GREEN, anim: 'xmas-3', delay: '1.4s', left: '83%' },
+    ]
+  : [
+      { ...PURPLE, anim: 'hw-1', delay: '0.4s', left: '17%' },
+      { ...YELLOW, anim: 'hw-5', delay: '0s', left: '50%' },
+      { ...ORANGE, anim: 'hw-3', delay: '2.1s', left: '83%' },
+    ]
+
+const bottomBulbs = isChristmas
+  ? [
+      { ...RED, anim: 'xmas-3', delay: '0.6s', left: '17%' },
+      { ...WHITE, anim: 'xmas-1', delay: '1.3s', left: '50%' },
+      { ...GREEN, anim: 'xmas-4', delay: '0.3s', left: '83%' },
+    ]
+  : [
+      { ...PURPLE, anim: 'hw-6', delay: '4.8s', left: '17%' },
+      { ...ORANGE, anim: 'hw-5', delay: '2.7s', left: '50%' },
+      { ...YELLOW, anim: 'hw-1', delay: '5.3s', left: '83%' },
+    ]
+
+const leftBulbs = isChristmas
+  ? [
+      { ...GREEN, anim: 'xmas-4', delay: '1.1s', top: '28%' },
+      { ...BLUE, anim: 'xmas-2', delay: '0.4s', top: '72%' },
+    ]
+  : [
+      { ...PURPLE, anim: 'hw-4', delay: '0.9s', top: '28%' },
+      { ...ORANGE, anim: 'hw-2', delay: '4.1s', top: '72%' },
+    ]
+
+const rightBulbs = isChristmas
+  ? [
+      { ...RED, anim: 'xmas-2', delay: '0.9s', top: '28%' },
+      { ...YELLOW, anim: 'xmas-1', delay: '1.7s', top: '72%' },
+    ]
+  : [
+      { ...YELLOW, anim: 'hw-2', delay: '3.6s', top: '28%' },
+      { ...ORANGE, anim: 'hw-4', delay: '1.2s', top: '72%' },
+    ]
+
+const cornerBulbs = isChristmas
+  ? [
+      { ...RED, anim: 'xmas-4', delay: '0s', pos: '-top-3 -left-3 rotate-[-35deg]' },
+      { ...WHITE, anim: 'xmas-1', delay: '0.5s', pos: '-top-3 -right-3 rotate-[35deg]' },
+      { ...YELLOW, anim: 'xmas-3', delay: '1.2s', pos: '-bottom-3 -left-3 rotate-[-145deg]' },
+      { ...BLUE, anim: 'xmas-2', delay: '0.7s', pos: '-bottom-3 -right-3 rotate-[145deg]' },
+    ]
+  : [
+      { ...ORANGE, anim: 'hw-3', delay: '1.5s', pos: '-top-3 -left-3 rotate-[-35deg]' },
+      { ...PURPLE, anim: 'hw-6', delay: '0.7s', pos: '-top-3 -right-3 rotate-[35deg]' },
+      { ...YELLOW, anim: 'hw-1', delay: '3.1s', pos: '-bottom-3 -left-3 rotate-[-145deg]' },
+      { ...PURPLE, anim: 'hw-2', delay: '6.0s', pos: '-bottom-3 -right-3 rotate-[145deg]' },
+    ]
+
+const wireColorClass = isChristmas
+  ? 'text-[#183324] dark:text-[#142a1e]'
+  : 'text-neutral-900 dark:text-neutral-800'
+
+const socketClass = isChristmas
+  ? 'bg-[#173021] dark:bg-[#12261a] border-t border-[#294d38]'
+  : 'bg-neutral-900 dark:bg-black border-t border-neutral-700'
+---
+
+<div class={`relative string-lights-wrapper flex h-full ${customClass}`}>
+  <!-- Wrapped content (e.g. Card) -->
+  <slot />
+
+  <!-- String Lights Overlay -->
+  <div
+    class={`string-lights-overlay string-lights-overlay--${theme} pointer-events-none absolute inset-0 z-20 overflow-visible ${showAlways ? 'show-always' : ''}`}
+    aria-hidden="true"
+  >
+    <!-- TOP STRAND: Naturally drooping wire across top -->
+    <div class="absolute -top-3 left-0 right-0 h-8">
+      <svg class="w-full h-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 100 24">
+        <path
+          d="M 0 5 Q 16 22 33 8 Q 50 22 67 8 Q 83 22 100 5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          vector-effect="non-scaling-stroke"
+          stroke-linecap="round"
+          class={wireColorClass}
+        />
+      </svg>
+      {topBulbs.map((bulb) => (
+        <div
+          class="absolute -translate-x-1/2 flex flex-col items-center"
+          style={{ left: bulb.left, top: '10px' }}
+        >
+          <!-- Socket -->
+          <div class={`w-2 h-1.5 rounded-t-[1px] ${socketClass}`}></div>
+          <!-- Bulb with Halo -->
+          <div
+            class={`c9-bulb bulb-anim-${bulb.anim} relative w-3.5 h-5 flex items-center justify-center`}
+            style={{
+              '--bulb-color': bulb.color,
+              '--bulb-glow': bulb.glow,
+              animationDelay: bulb.delay,
+            }}
+          >
+            <div class="c9-ambient"></div>
+            <svg viewBox="0 0 14 22" class="w-full h-full drop-shadow-sm">
+              <path
+                d="M 4 2 C 2 5, 1 10, 2 14 C 3 17, 5 20, 7 22 C 9 20, 11 17, 12 14 C 13 10, 12 5, 10 2 Z"
+                fill={bulb.color}
+              />
+              <!-- Specular glass highlight -->
+              <path
+                d="M 4 4 C 3 7, 3 11, 4 14"
+                stroke="rgba(255,255,255,0.75)"
+                stroke-width="1.2"
+                stroke-linecap="round"
+                fill="none"
+              />
+              <!-- Inner filament glow -->
+              <ellipse cx="7" cy="11" rx="1.5" ry="3.5" fill="#ffffff" opacity="0.7" />
+            </svg>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    {mode === 'full' && (
+      <>
+        <!-- BOTTOM STRAND: Naturally drooping wire across bottom -->
+        <div class="absolute -bottom-3 left-0 right-0 h-8">
+          <svg class="w-full h-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 100 24">
+            <path
+              d="M 0 5 Q 16 22 33 8 Q 50 22 67 8 Q 83 22 100 5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              vector-effect="non-scaling-stroke"
+              stroke-linecap="round"
+              class={wireColorClass}
+            />
+          </svg>
+          {bottomBulbs.map((bulb) => (
+            <div
+              class="absolute -translate-x-1/2 flex flex-col items-center"
+              style={{ left: bulb.left, top: '10px' }}
+            >
+              <div class={`w-2 h-1.5 rounded-t-[1px] ${socketClass}`}></div>
+              <div
+                class={`c9-bulb bulb-anim-${bulb.anim} relative w-3.5 h-5 flex items-center justify-center`}
+                style={{
+                  '--bulb-color': bulb.color,
+                  '--bulb-glow': bulb.glow,
+                  animationDelay: bulb.delay,
+                }}
+              >
+                <div class="c9-ambient"></div>
+                <svg viewBox="0 0 14 22" class="w-full h-full drop-shadow-sm">
+                  <path
+                    d="M 4 2 C 2 5, 1 10, 2 14 C 3 17, 5 20, 7 22 C 9 20, 11 17, 12 14 C 13 10, 12 5, 10 2 Z"
+                    fill={bulb.color}
+                  />
+                  <path
+                    d="M 4 4 C 3 7, 3 11, 4 14"
+                    stroke="rgba(255,255,255,0.75)"
+                    stroke-width="1.2"
+                    stroke-linecap="round"
+                    fill="none"
+                  />
+                  <ellipse cx="7" cy="11" rx="1.5" ry="3.5" fill="#ffffff" opacity="0.7" />
+                </svg>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <!-- LEFT STRAND: Wire curving along left side -->
+        <div class="absolute top-0 bottom-0 -left-3 w-8">
+          <svg class="w-full h-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 24 100">
+            <path
+              d="M 19 0 Q 3 25 16 50 Q 3 75 19 100"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              vector-effect="non-scaling-stroke"
+              stroke-linecap="round"
+              class={wireColorClass}
+            />
+          </svg>
+          {leftBulbs.map((bulb) => (
+            <div
+              class="absolute -translate-y-1/2 flex flex-col items-center rotate-[-90deg]"
+              style={{ top: bulb.top, left: '2px' }}
+            >
+              <div class={`w-2 h-1.5 rounded-t-[1px] ${socketClass}`}></div>
+              <div
+                class={`c9-bulb bulb-anim-${bulb.anim} relative w-3.5 h-5 flex items-center justify-center`}
+                style={{
+                  '--bulb-color': bulb.color,
+                  '--bulb-glow': bulb.glow,
+                  animationDelay: bulb.delay,
+                }}
+              >
+                <div class="c9-ambient"></div>
+                <svg viewBox="0 0 14 22" class="w-full h-full drop-shadow-sm">
+                  <path
+                    d="M 4 2 C 2 5, 1 10, 2 14 C 3 17, 5 20, 7 22 C 9 20, 11 17, 12 14 C 13 10, 12 5, 10 2 Z"
+                    fill={bulb.color}
+                  />
+                  <path
+                    d="M 4 4 C 3 7, 3 11, 4 14"
+                    stroke="rgba(255,255,255,0.75)"
+                    stroke-width="1.2"
+                    stroke-linecap="round"
+                    fill="none"
+                  />
+                  <ellipse cx="7" cy="11" rx="1.5" ry="3.5" fill="#ffffff" opacity="0.7" />
+                </svg>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <!-- RIGHT STRAND: Wire curving along right side -->
+        <div class="absolute top-0 bottom-0 -right-3 w-8">
+          <svg class="w-full h-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 24 100">
+            <path
+              d="M 5 0 Q 21 25 8 50 Q 21 75 5 100"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              vector-effect="non-scaling-stroke"
+              stroke-linecap="round"
+              class={wireColorClass}
+            />
+          </svg>
+          {rightBulbs.map((bulb) => (
+            <div
+              class="absolute -translate-y-1/2 flex flex-col items-center rotate-[90deg]"
+              style={{ top: bulb.top, right: '2px' }}
+            >
+              <div class={`w-2 h-1.5 rounded-t-[1px] ${socketClass}`}></div>
+              <div
+                class={`c9-bulb bulb-anim-${bulb.anim} relative w-3.5 h-5 flex items-center justify-center`}
+                style={{
+                  '--bulb-color': bulb.color,
+                  '--bulb-glow': bulb.glow,
+                  animationDelay: bulb.delay,
+                }}
+              >
+                <div class="c9-ambient"></div>
+                <svg viewBox="0 0 14 22" class="w-full h-full drop-shadow-sm">
+                  <path
+                    d="M 4 2 C 2 5, 1 10, 2 14 C 3 17, 5 20, 7 22 C 9 20, 11 17, 12 14 C 13 10, 12 5, 10 2 Z"
+                    fill={bulb.color}
+                  />
+                  <path
+                    d="M 4 4 C 3 7, 3 11, 4 14"
+                    stroke="rgba(255,255,255,0.75)"
+                    stroke-width="1.2"
+                    stroke-linecap="round"
+                    fill="none"
+                  />
+                  <ellipse cx="7" cy="11" rx="1.5" ry="3.5" fill="#ffffff" opacity="0.7" />
+                </svg>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <!-- 4 CORNER BULBS: Anchoring the frame loops -->
+        {cornerBulbs.map((bulb) => (
+          <div class={`absolute ${bulb.pos} flex flex-col items-center`}>
+            <div class={`w-2 h-1.5 rounded-t-[1px] ${socketClass}`}></div>
+            <div
+              class={`c9-bulb bulb-anim-${bulb.anim} relative w-3.5 h-5 flex items-center justify-center`}
+              style={{
+                '--bulb-color': bulb.color,
+                '--bulb-glow': bulb.glow,
+                animationDelay: bulb.delay,
+              }}
+            >
+              <div class="c9-ambient"></div>
+              <svg viewBox="0 0 14 22" class="w-full h-full drop-shadow-sm">
+                <path
+                  d="M 4 2 C 2 5, 1 10, 2 14 C 3 17, 5 20, 7 22 C 9 20, 11 17, 12 14 C 13 10, 12 5, 10 2 Z"
+                  fill={bulb.color}
+                />
+                <path
+                  d="M 4 4 C 3 7, 3 11, 4 14"
+                  stroke="rgba(255,255,255,0.75)"
+                  stroke-width="1.2"
+                  stroke-linecap="round"
+                  fill="none"
+                />
+                <ellipse cx="7" cy="11" rx="1.5" ry="3.5" fill="#ffffff" opacity="0.7" />
+              </svg>
+            </div>
+          </div>
+        ))}
+      </>
+    )}
+  </div>
+</div>
+
+<style>
+  /* Only visible when matching sub-theme is active (or showAlways is set) */
+  .string-lights-overlay {
+    display: none;
+  }
+
+  :global(html[data-subtheme="christmas"]) .string-lights-overlay--christmas,
+  :global(html[data-subtheme="halloween"]) .string-lights-overlay--halloween,
+  .string-lights-overlay.show-always {
+    display: block;
+  }
+
+  /* Ambient radial glow halo around each bulb */
+  .c9-ambient {
+    position: absolute;
+    width: 36px;
+    height: 36px;
+    border-radius: 9999px;
+    background: radial-gradient(circle, var(--bulb-glow) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0.72;
+  }
+
+  .c9-bulb {
+    filter: drop-shadow(0 0 6px var(--bulb-color)) drop-shadow(0 0 14px var(--bulb-glow));
+    transition: opacity 0.25s ease, filter 0.25s ease;
+  }
+
+  /* -------------------------------------------------------------------------
+     Christmas Blink & Twinkle Patterns:
+     Warm, festive, lively holiday twinkle across all 5 colors.
+     ------------------------------------------------------------------------- */
+
+  @keyframes xmas-twinkle-1 {
+    0%, 100% {
+      opacity: 1;
+      filter: drop-shadow(0 0 6px var(--bulb-color)) drop-shadow(0 0 16px var(--bulb-glow));
+      transform: scale(1.02);
+    }
+    50% {
+      opacity: 0.42;
+      filter: drop-shadow(0 0 2px var(--bulb-color));
+      transform: scale(0.96);
+    }
+  }
+
+  @keyframes xmas-twinkle-2 {
+    0%, 100% {
+      opacity: 0.48;
+      filter: drop-shadow(0 0 3px var(--bulb-color));
+      transform: scale(0.97);
+    }
+    45%, 60% {
+      opacity: 1;
+      filter: drop-shadow(0 0 8px var(--bulb-color)) drop-shadow(0 0 18px var(--bulb-glow));
+      transform: scale(1.04);
+    }
+  }
+
+  @keyframes xmas-twinkle-3 {
+    0%, 30%, 100% {
+      opacity: 0.95;
+      filter: drop-shadow(0 0 6px var(--bulb-color)) drop-shadow(0 0 14px var(--bulb-glow));
+      transform: scale(1);
+    }
+    45% {
+      opacity: 0.28;
+      filter: drop-shadow(0 0 1px var(--bulb-color));
+      transform: scale(0.95);
+    }
+    55% {
+      opacity: 1;
+      filter: drop-shadow(0 0 9px var(--bulb-color)) drop-shadow(0 0 20px var(--bulb-glow));
+      transform: scale(1.05);
+    }
+  }
+
+  @keyframes xmas-twinkle-4 {
+    0%, 100% {
+      opacity: 0.92;
+      filter: drop-shadow(0 0 5px var(--bulb-color)) drop-shadow(0 0 14px var(--bulb-glow));
+      transform: scale(1);
+    }
+    35% {
+      opacity: 1;
+      filter: drop-shadow(0 0 8px var(--bulb-color)) drop-shadow(0 0 18px var(--bulb-glow));
+      transform: scale(1.03);
+    }
+    70% {
+      opacity: 0.35;
+      filter: drop-shadow(0 0 2px var(--bulb-color));
+      transform: scale(0.96);
+    }
+  }
+
+  .bulb-anim-xmas-1 {
+    animation: xmas-twinkle-1 2.4s ease-in-out infinite;
+  }
+  .bulb-anim-xmas-2 {
+    animation: xmas-twinkle-2 3.1s ease-in-out infinite;
+  }
+  .bulb-anim-xmas-3 {
+    animation: xmas-twinkle-3 2.8s ease-in-out infinite;
+  }
+  .bulb-anim-xmas-4 {
+    animation: xmas-twinkle-4 3.6s ease-in-out infinite;
+  }
+
+  /* -------------------------------------------------------------------------
+     Halloween Blink Patterns (preserved for theme="halloween")
+     ------------------------------------------------------------------------- */
+
+  @keyframes hw-flicker {
+    0%, 15%, 27%, 100% { opacity: 0.14; filter: drop-shadow(0 0 0px transparent); }
+    18.5%, 23% { opacity: 1; filter: drop-shadow(0 0 8px var(--bulb-color)) drop-shadow(0 0 18px var(--bulb-glow)); }
+  }
+  @keyframes hw-pulse {
+    0%, 38%, 58%, 100% { opacity: 0.14; filter: drop-shadow(0 0 0px transparent); }
+    48%, 51% { opacity: 1; filter: drop-shadow(0 0 8px var(--bulb-color)) drop-shadow(0 0 18px var(--bulb-glow)); }
+  }
+  @keyframes hw-beacon {
+    0%, 100% { opacity: 0.35; filter: drop-shadow(0 0 3px var(--bulb-color)); }
+    20% { opacity: 1; filter: drop-shadow(0 0 8px var(--bulb-color)) drop-shadow(0 0 18px var(--bulb-glow)); }
+  }
+
+  .bulb-anim-hw-1 { animation: hw-flicker 6.2s ease-in-out infinite; }
+  .bulb-anim-hw-2 { animation: hw-pulse 7.5s ease-in-out infinite; }
+  .bulb-anim-hw-3 { animation: hw-flicker 8.8s ease-in-out infinite; }
+  .bulb-anim-hw-4 { animation: hw-pulse 9.6s ease-in-out infinite; }
+  .bulb-anim-hw-5 { animation: hw-beacon 5.4s ease-in-out infinite; }
+  .bulb-anim-hw-6 { animation: hw-flicker 11.2s ease-in-out infinite; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .c9-bulb {
+      animation: none !important;
+      opacity: 0.9 !important;
+      filter: drop-shadow(0 0 6px var(--bulb-color)) !important;
+    }
+  }
+</style>

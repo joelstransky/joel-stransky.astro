@@ -3,6 +3,8 @@ import { ClientRouter } from 'astro:transitions'
 import { GoogleFontsOptimizer } from 'astro-google-fonts-optimizer'
 import Header from '../components/Header.astro'
 import Footer from '../components/Footer.astro'
+import ChristmasDecorations from '../components/ChristmasDecorations.astro'
+import '../styles/christmas.css'
 
 interface Props {
   title: string
@@ -69,13 +71,38 @@ const ogImageURL = image ? new URL(image, Astro.site).toString() : undefined
           return 'dark';
         };
 
+        const getStoredSubtheme = () => {
+          const value = `; ${document.cookie}`;
+          const parts = value.split('; subtheme=');
+          if (parts.length === 2) {
+            const subtheme = parts.pop().split(';').shift();
+            if (subtheme === 'christmas' || subtheme === 'none') {
+              return subtheme;
+            }
+          }
+          // Auto-enable Christmas sub-theme during December (and early Jan) unless explicitly disabled
+          const now = new Date();
+          const m = now.getMonth();
+          const d = now.getDate();
+          if (m === 11 || (m === 0 && d <= 5)) {
+            return 'christmas';
+          }
+          return 'none';
+        };
+
         const applyTheme = (doc) => {
           const theme = getStoredTheme();
+          const subtheme = getStoredSubtheme();
           const root = doc.documentElement;
           if (theme === 'light') {
             root.classList.remove('dark');
           } else {
             root.classList.add('dark');
+          }
+          if (subtheme === 'christmas') {
+            root.setAttribute('data-subtheme', 'christmas');
+          } else {
+            root.removeAttribute('data-subtheme');
           }
           document.cookie = `theme=${theme}; max-age=31536000; path=/; SameSite=Lax`;
         };
@@ -99,7 +126,8 @@ const ogImageURL = image ? new URL(image, Astro.site).toString() : undefined
     <ClientRouter />
   </head>
 
-  <body class="font-body text-base antialiased flex flex-col min-h-screen bg-surface-primary text-foreground-primary transition-colors duration-300 font-normal">
+  <body class="font-body text-base antialiased flex flex-col min-h-screen bg-surface-primary text-foreground-primary transition-colors duration-300 font-normal relative">
+    <ChristmasDecorations />
     <Header />
     <slot />
     <Footer />

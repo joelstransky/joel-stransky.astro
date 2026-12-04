@@ -4,6 +4,7 @@ import { getCollection } from 'astro:content'
 import Layout from '../layouts/Layout.astro'
 import Card from '../components/Card.astro'
 import Hero from '../components/Hero.astro'
+import StringLights from '../components/StringLights.astro'
 import featuredImage from '../assets/edvisors/design-exploration-lender-cards2.png'
 
 const allArticles = await getCollection('articles')
@@ -90,6 +91,20 @@ const modelingArticles = articles.filter((a) => modelingSlugs.includes(a.slug))
         parseHex('#f2efff'),
       ];
 
+      const christmasDarkColors = [
+        parseHex('#060e1a'), // Starry winter night
+        parseHex('#0a1b2e'), // Frosty midnight blue
+        parseHex('#0a1f1d'), // Deep winter pine
+        parseHex('#071222'), // Glacial night sky
+      ];
+
+      const christmasLightColors = [
+        parseHex('#eaf2fb'), // Alpine snow morning
+        parseHex('#e3effb'), // Glacial sky
+        parseHex('#e8f4f1'), // Crisp frosted pine mist
+        parseHex('#edf3fb'), // Winter twilight
+      ];
+
       const interpolateColors = (color1: number[], color2: number[], factor: number) => {
         const r = Math.round(color1[0] + (color2[0] - color1[0]) * factor);
         const g = Math.round(color1[1] + (color2[1] - color1[1]) * factor);
@@ -98,8 +113,15 @@ const modelingArticles = articles.filter((a) => modelingSlugs.includes(a.slug))
       };
 
       const updateBg = () => {
+        const isChristmas = document.documentElement.getAttribute('data-subtheme') === 'christmas';
         const isDark = document.documentElement.classList.contains('dark');
-        const colors = isDark ? darkColors : lightColors;
+        const colors = isChristmas
+          ? isDark
+            ? christmasDarkColors
+            : christmasLightColors
+          : isDark
+            ? darkColors
+            : lightColors;
 
         const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
         if (maxScroll <= 0) {
@@ -131,7 +153,7 @@ const modelingArticles = articles.filter((a) => modelingSlugs.includes(a.slug))
 
       const observer = new MutationObserver((mutations) => {
         for (const mutation of mutations) {
-          if (mutation.attributeName === 'class') {
+          if (mutation.attributeName === 'class' || mutation.attributeName === 'data-subtheme') {
             updateBg();
           }
         }
@@ -168,17 +190,19 @@ const modelingArticles = articles.filter((a) => modelingSlugs.includes(a.slug))
             </h2>
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-2 portfolio gap-8">
-            <Card
-              index={1}
-              slug={featuredArticle.slug}
-              title={featuredArticle.data.title}
-              description={featuredArticle.data.description}
-              image={featuredImage}
-              tags={featuredArticle.data.tag}
-              body={featuredArticle.body}
-              section="design"
-              isFeatured={true}
-            />
+            <StringLights theme="christmas" class="lg:col-span-2">
+              <Card
+                index={1}
+                slug={featuredArticle.slug}
+                title={featuredArticle.data.title}
+                description={featuredArticle.data.description}
+                image={featuredImage}
+                tags={featuredArticle.data.tag}
+                body={featuredArticle.body}
+                section="design"
+                isFeatured={true}
+              />
+            </StringLights>
           </div>
         </section>
       )}
@@ -194,16 +218,31 @@ const modelingArticles = articles.filter((a) => modelingSlugs.includes(a.slug))
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-2 portfolio gap-8">
             {appArticles.map((article, index) => (
-              <Card
-                index={index + 1}
-                slug={article.slug}
-                title={article.data.title}
-                description={article.data.description}
-                image={article.data.image}
-                tags={article.data.tag}
-                body={article.body}
-                section="app"
-              />
+              index === 0 ? (
+                <StringLights theme="christmas">
+                  <Card
+                    index={index + 1}
+                    slug={article.slug}
+                    title={article.data.title}
+                    description={article.data.description}
+                    image={article.data.image}
+                    tags={article.data.tag}
+                    body={article.body}
+                    section="app"
+                  />
+                </StringLights>
+              ) : (
+                <Card
+                  index={index + 1}
+                  slug={article.slug}
+                  title={article.data.title}
+                  description={article.data.description}
+                  image={article.data.image}
+                  tags={article.data.tag}
+                  body={article.body}
+                  section="app"
+                />
+              )
             ))}
           </div>
         </section>
@@ -220,16 +259,31 @@ const modelingArticles = articles.filter((a) => modelingSlugs.includes(a.slug))
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-2 portfolio gap-8">
             {designArticles.map((article, index) => (
-              <Card
-                index={index + 1}
-                slug={article.slug}
-                title={article.data.title}
-                description={article.data.description}
-                image={article.data.image}
-                tags={article.data.tag}
-                body={article.body}
-                section="design"
-              />
+              index === 0 ? (
+                <StringLights theme="christmas">
+                  <Card
+                    index={index + 1}
+                    slug={article.slug}
+                    title={article.data.title}
+                    description={article.data.description}
+                    image={article.data.image}
+                    tags={article.data.tag}
+                    body={article.body}
+                    section="design"
+                  />
+                </StringLights>
+              ) : (
+                <Card
+                  index={index + 1}
+                  slug={article.slug}
+                  title={article.data.title}
+                  description={article.data.description}
+                  image={article.data.image}
+                  tags={article.data.tag}
+                  body={article.body}
+                  section="design"
+                />
+              )
             ))}
           </div>
         </section>
@@ -246,16 +300,31 @@ const modelingArticles = articles.filter((a) => modelingSlugs.includes(a.slug))
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-2 portfolio gap-8">
             {modelingArticles.map((article, index) => (
-              <Card
-                index={index + 1}
-                slug={article.slug}
-                title={article.data.title}
-                description={article.data.description}
-                image={article.data.image}
-                tags={article.data.tag}
-                body={article.body}
-                section="modeling"
-              />
+              index === 0 ? (
+                <StringLights theme="christmas">
+                  <Card
+                    index={index + 1}
+                    slug={article.slug}
+                    title={article.data.title}
+                    description={article.data.description}
+                    image={article.data.image}
+                    tags={article.data.tag}
+                    body={article.body}
+                    section="modeling"
+                  />
+                </StringLights>
+              ) : (
+                <Card
+                  index={index + 1}
+                  slug={article.slug}
+                  title={article.data.title}
+                  description={article.data.description}
+                  image={article.data.image}
+                  tags={article.data.tag}
+                  body={article.body}
+                  section="modeling"
+                />
+              )
             ))}
           </div>
         </section>
