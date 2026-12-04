@@ -5,6 +5,7 @@ const articlesCollection = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
+      description: z.string().nullish(),
       image: image(),
       date: z.date(),
       tag: z.array(z.string()),

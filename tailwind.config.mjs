@@ -28,6 +28,14 @@ export const theme = {
       sans: ["var(--font-sans)", ..._fontFamily.sans],
       body: ["var(--font-body)", ..._fontFamily.sans],
     },
+    typography: {
+      DEFAULT: {
+        css: {
+          'code::before': { content: '""' },
+          'code::after': { content: '""' },
+        },
+      },
+    },
   },
 };
 export const plugins = [

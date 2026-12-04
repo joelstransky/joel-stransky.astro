@@ -1,60 +1,91 @@
 ---
-import { Image } from "astro:assets";
+import { Image } from 'astro:assets'
+import type { ImageMetadata } from 'astro'
 
-const { slug, title, image, tags, index, body, section, isFeatured = false } = Astro.props;
+interface Props {
+  slug: string
+  title: string
+  description?: string | null
+  image: ImageMetadata
+  tags: string[]
+  index: number
+  body?: string
+  section?: string
+  isFeatured?: boolean
+}
 
-const borderClass = 'border-card';
-const textColors = ['text-accent-tertiary', 'text-accent-primary', 'text-accent-secondary'];
-const textClass = textColors[index % 3];
+const {
+  slug,
+  title,
+  description: frontmatterDescription,
+  image,
+  tags,
+  index,
+  body,
+  isFeatured = false,
+} = Astro.props
 
-// Extract first paragraph for card description
+const borderClass = 'border-card'
+const textColors = ['text-accent-tertiary', 'text-accent-primary', 'text-accent-secondary']
+const textClass = textColors[index % 3]
+
+// Extract first paragraph for card description when frontmatter description is absent
 const cleanDescription = (bodyText: string) => {
-  if (!bodyText) return "";
+  if (!bodyText) return ''
   const paragraphs = bodyText
     .split(/\n\s*\n/)
-    .map(p => p.trim())
-    .filter(p => p && 
-                 !p.startsWith("import") && 
-                 !p.startsWith("<") && 
-                 !p.startsWith("#") && 
-                 !p.startsWith("![") && 
-                 !p.startsWith("[![")
-    );
-  
-  let paragraph = paragraphs[0] || "";
-  
-  // Clean markdown styles
-  paragraph = paragraph
-    .replace(/\*\*([^*]+)\*\*/g, '$1')
-    .replace(/\*([^*]+)\*/g, '$1')
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
-    
-  if (paragraph.length > 180) {
-    paragraph = paragraph.slice(0, 177) + "...";
-  }
-  return paragraph;
-};
+    .map((p) => p.trim())
+    .filter(
+      (p) =>
+        p &&
+        !p.startsWith('import') &&
+        !p.startsWith('<') &&
+        !p.startsWith('#') &&
+        !p.startsWith('![') &&
+        !p.startsWith('[![')
+    )
 
-const description = cleanDescription(body || "");
+  let paragraph = paragraphs[0] || ''
+
+  // Clean markdown syntax (bold, italic, inline code, links)
+  paragraph = paragraph
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/(\*\*|__|\*|_)+([^*_]+)\1+/g, '$2')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/__([^_]+)__/g, '$1')
+    .replace(/\*([^*]+)\*/g, '$1')
+    .replace(/(^|\s)_([^_]+)_/g, '$1$2')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+  if (paragraph.length > 180) {
+    paragraph = paragraph.slice(0, 177).trimEnd() + '...'
+  }
+  return paragraph
+}
+
+const description = frontmatterDescription?.trim() || cleanDescription(body || '')
 ---
 
-<figure class={`flex flex-col rounded border ${borderClass} transition-all duration-300 hover:shadow-md hover:scale-[1.01] relative w-full ${isFeatured ? 'bg-transparent lg:flex-row lg:items-center lg:gap-8 p-6 lg:p-8 lg:col-span-2' : 'bg-surface-secondary gap-3 md:gap-4 p-4'}`}>
-
+<figure
+  class={`flex flex-col rounded border ${borderClass} transition-all duration-300 hover:shadow-md hover:scale-[1.01] relative w-full ${isFeatured ? 'bg-transparent lg:flex-row lg:items-center lg:gap-8 p-6 lg:p-8 lg:col-span-2' : 'bg-surface-secondary gap-3 md:gap-4 p-4'}`}
+>
   {isFeatured ? (
     <!-- Horizontal Featured Card Layout -->
     <a
       href={`/article/${slug}`}
-      class="no-underline shrink-0 block overflow-hidden rounded border border-border-subtle bg-surface-primary w-full sm:w-[240px] lg:w-[420px] aspect-[5/3] order-first lg:order-2"
+      class="no-underline shrink-0 block overflow-hidden rounded border border-border-subtle bg-surface-primary w-full sm:w-[280px] lg:w-[420px] aspect-[5/3] order-first lg:order-2"
       aria-label={title}
     >
       <span class="relative block h-full w-full transition duration-500 ease-in-out transform hover:scale-105">
         <Image
           width={420}
           height={252}
-          fit="cover"
           densities={[1, 2]}
           class="relative block object-cover w-full h-full"
-          loading="lazy"
+          loading="eager"
+          fetchpriority="high"
           alt={title}
           src={image}
         />
@@ -64,13 +95,12 @@ const description = cleanDescription(body || "");
     <div class="flex flex-col gap-4 flex-1 min-w-0 mt-4 lg:mt-0 order-last lg:order-1">
       <div class="flex flex-col gap-2">
         <p class={`font-sans text-[10px] sm:text-[11px] tracking-wider ${textClass} font-medium uppercase m-0 leading-none`}>
-          FEATURED CASE STUDY • {tags.map((t: string) => t.toUpperCase()).join(" • ")}
+          FEATURED CASE STUDY • {tags.map((t: string) => t.toUpperCase()).join(' • ')}
         </p>
         <h3 class="font-serif font-bold text-xl sm:text-2xl lg:text-3xl text-foreground-primary m-0 leading-tight">
           <a
             href={`/article/${slug}`}
             class="no-underline hover:text-accent-primary transition-colors duration-300"
-            aria-label={title}
           >
             {title}
           </a>
@@ -93,19 +123,18 @@ const description = cleanDescription(body || "");
       </div>
     </div>
   ) : (
-    <!-- Original Card Layout -->
-    <div class="flex gap-4 items-center">
+    <!-- Standard Card Layout (stacks cleanly on narrow mobile, horizontal above sm) -->
+    <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 sm:items-center">
       <!-- Thumbnail -->
       <a
         href={`/article/${slug}`}
-        class="no-underline shrink-0 block overflow-hidden rounded border border-border-subtle bg-surface-primary w-[110px] sm:w-[150px] lg:w-[220px] aspect-[5/3]"
+        class="no-underline shrink-0 block overflow-hidden rounded border border-border-subtle bg-surface-primary w-full sm:w-[150px] lg:w-[220px] aspect-[5/3]"
         aria-label={title}
       >
         <span class="relative block h-full w-full transition duration-500 ease-in-out transform hover:scale-105">
           <Image
             width={220}
             height={132}
-            fit="cover"
             densities={[1, 2]}
             class="relative block object-cover w-full h-full"
             loading="lazy"
@@ -116,18 +145,17 @@ const description = cleanDescription(body || "");
       </a>
 
       <!-- Meta Col -->
-      <div class="flex flex-col gap-1.5 flex-1 min-w-0 pr-6">
+      <div class="flex flex-col gap-1.5 flex-1 min-w-0 sm:pr-4">
         <h3 class="font-serif font-bold text-base sm:text-lg lg:text-xl text-foreground-primary m-0 leading-tight">
           <a
             href={`/article/${slug}`}
             class="no-underline hover:text-accent-primary transition-colors duration-300"
-            aria-label={title}
           >
             {title}
           </a>
         </h3>
-        <p class={`font-sans text-[9px] sm:text-[10px] tracking-wider ${textClass} font-medium uppercase m-0 leading-none`}>
-          {tags.map((t: string) => t.toUpperCase()).join(" • ")}
+        <p class={`font-sans text-[10px] tracking-wider ${textClass} font-medium uppercase m-0 leading-snug`}>
+          {tags.map((t: string) => t.toUpperCase()).join(' • ')}
         </p>
       </div>
     </div>
@@ -141,7 +169,7 @@ const description = cleanDescription(body || "");
       )}
       <a
         href={`/article/${slug}`}
-        class={`font-sans text-xs md:text-sm font-bold ${textClass} hover:text-foreground-primary transition-colors duration-300 inline-flex items-center gap-1 no-underline`}
+        class={`font-sans text-xs md:text-sm font-bold ${textClass} hover:text-foreground-primary transition-colors duration-300 inline-flex items-center gap-1 no-underline w-fit`}
       >
         Read more &rarr;
       </a>

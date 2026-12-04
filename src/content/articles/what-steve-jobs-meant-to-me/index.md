@@ -6,7 +6,7 @@ image: 'assets/stevejobs.webp' # Add image post (optional)
 tag: [Steve Jobs, thoughts] # add tag
 ---
 
-I’m probably the least productive blogger in the tech world but a major figure in my life has died and its worth explaining why this one means more than others.
+I’m probably the least productive blogger in the tech world but a major figure in my life has died and it’s worth explaining why this one means more than others.
 
 The more time I spend with technology, the less of a fanboy I become. There’s simply no point in manufacturer loyalty. Better options will come along and there should be no qualms about switching brands. I share this mentality with most of my friends on and offline which left some of them confused as to how moved I was at Steve Jobs’ passing.
 

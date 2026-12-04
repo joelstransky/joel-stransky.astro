@@ -54,6 +54,6 @@ On my last day working in the office for Automata Studios before moving to Germa
 
 ### Progress Update 1 (19 December, 2015)
 
-In January I felt I needed some motivation to complete this project and felt some community management would provide that. Putting it out there makes it real so I [announced](/announcing-dont-explode/) the project as something nearing completion. Since then time to work on it has been scarce and the page you’re reading remained blank. Mainly because I wanted to use what little time on development. As I gear up for the final stretch I’m once again ensuring the reality of this game by finally providing some content on this page.
+In January I felt I needed some motivation to complete this project and felt some community management would provide that. Putting it out there makes it real so I [announced](/article/announcing-dont-explode) the project as something nearing completion. Since then time to work on it has been scarce and the page you’re reading remained blank. Mainly because I wanted to use what little time on development. As I gear up for the final stretch I’m once again ensuring the reality of this game by finally providing some content on this page.
 
 <div style="padding:37em 0 0 0;position:relative;"><iframe src="https://player.vimeo.com/video/149729810?title=0&byline=0&portrait=0" style="position:absolute;top:0;left:0;width:100%;height:100%;" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe></div><script src="https://player.vimeo.com/api/player.js"></script>

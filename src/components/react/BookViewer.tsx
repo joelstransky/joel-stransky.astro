@@ -71,7 +71,7 @@ export const BookViewer: React.FC<BookViewerProps> = ({ pages, pageAspectRatio =
   // We'll use a fixed container aspect ratio and scale it.
   
   return (
-    <div className="relative w-full h-screen bg-zinc-900 flex flex-col items-center justify-center overflow-hidden select-none perspective-container">
+    <div data-no-lightbox className="relative w-full h-screen bg-zinc-900 flex flex-col items-center justify-center overflow-hidden select-none perspective-container">
       <style>{`
         .perspective-container {
           perspective: 1500px;
@@ -160,11 +160,13 @@ export const BookViewer: React.FC<BookViewerProps> = ({ pages, pageAspectRatio =
       {/* Controls */}
       <div className="absolute bottom-[15px] flex gap-8 z-50">
          <button 
+            type="button"
             onClick={handlePrev}
             disabled={currentLeafIndex === 0}
+            aria-label="Previous page"
             className="p-4 rounded-full bg-white/10 hover:bg-white/20 text-white backdrop-blur-sm transition-all disabled:opacity-30 disabled:cursor-not-allowed"
          >
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-6 h-6">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" aria-hidden="true" className="w-6 h-6">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
             </svg>
          </button>
@@ -175,11 +177,13 @@ export const BookViewer: React.FC<BookViewerProps> = ({ pages, pageAspectRatio =
          </span>
 
          <button 
+            type="button"
             onClick={handleNext}
             disabled={currentLeafIndex === totalLeaves}
+            aria-label="Next page"
             className="p-4 rounded-full bg-white/10 hover:bg-white/20 text-white backdrop-blur-sm transition-all disabled:opacity-30 disabled:cursor-not-allowed"
          >
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-6 h-6">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" aria-hidden="true" className="w-6 h-6">
               <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
             </svg>
          </button>

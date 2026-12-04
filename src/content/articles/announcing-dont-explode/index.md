@@ -15,6 +15,6 @@ I knew building my own game is no simple task and biting off too big of a projec
 Being a husband, a father and a provider are unimaginably rewarding but leave little more than an hour or two each night if I’m going to be good at any of those the next day. But I stuck with it over the last 5 months and finally have a proof of concept. There’s not much to show as I’ve focused on the code first but now that I’m on to the art phase I’m very excited to announce “Don’t Explode!”
 
 I’ll be keeping the games official page updated as I make progress and hope to have some screens very soon. A special thanks to my fellow polycounters and the regulars in the #unity3d IRC for their priceless teachings.
-[View the game page here](/dont-explode/).
+[View the game page here](/article/dont-explode).
 
 ![Announcing Don’t Explode!](assets/rockets1.jpg)

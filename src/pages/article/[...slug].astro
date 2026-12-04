@@ -1,107 +1,136 @@
 ---
-import { Image } from 'astro:assets';
-import Layout from '../../layouts/Layout.astro';
-import { getCollection } from "astro:content";
+import { Image } from 'astro:assets'
+import Layout from '../../layouts/Layout.astro'
+import { getCollection, type CollectionEntry } from 'astro:content'
 
 export async function getStaticPaths() {
-  const blogEntries = await getCollection("articles");
-  return blogEntries.map(entry => ({
+  const blogEntries = await getCollection('articles')
+  return blogEntries.map((entry) => ({
     params: { slug: entry.slug },
     props: { entry },
-  }));
+  }))
 }
 
-const { entry } = Astro.props;
-const blogEntries = await getCollection("articles");
+interface Props {
+  entry: CollectionEntry<'articles'>
+}
+
+const { entry } = Astro.props
+const blogEntries = await getCollection('articles')
 const articles = blogEntries
-  .filter(e => !e.data.hidden)
-  .sort((a,b)=>{return b.data.date.getTime() - a.data.date.getTime()});
+  .filter((e) => !e.data.hidden)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
 
-let previous:any, next:any;
-const currentIndex = articles.findIndex(e=>e.slug===entry.slug)
+const currentIndex = articles.findIndex((e) => e.slug === entry.slug)
+const previous = currentIndex > 0 ? articles[currentIndex - 1] : undefined
+const next =
+  currentIndex !== -1 && currentIndex < articles.length - 1
+    ? articles[currentIndex + 1]
+    : undefined
 
-previous = currentIndex > 0 && articles[currentIndex-1];
-
-if(currentIndex < articles.length - 1) {
-    next = articles[currentIndex+1]
-}
-
-const { Content } = await entry.render();
+const { Content } = await entry.render()
+const isAppLayout = entry.data.layoutType === 'app'
+const metaDescription = entry.data.description?.trim() || `${entry.data.title} — portfolio case study by Joel Stransky.`
 ---
 
-<Layout title={entry.data.title}>
-  <div class="relative bg-surface-primary min-h-screen transition-colors duration-300">
-    <div class="mx-auto px-6 md:px-24 max-w-4xl py-12">
-      <!-- Back Link -->
-      <a href="/" class="inline-flex items-center gap-2 text-sm font-sans font-bold text-accent-primary hover:text-foreground-primary transition-colors mb-8">
-        &larr; Back to Portfolio
-      </a>
+<Layout
+  title={`${entry.data.title} - Joel Stransky`}
+  description={metaDescription}
+  image={entry.data.image.src}
+  type="article"
+  noindex={entry.data.hidden}
+>
+  {isAppLayout ? (
+    <main class="relative bg-surface-primary min-h-screen transition-colors duration-300 flex-1">
+      <Content />
+    </main>
+  ) : (
+    <main class="relative bg-surface-primary min-h-screen transition-colors duration-300 flex-1">
+      <div class="mx-auto px-6 md:px-24 max-w-4xl py-12">
+        <!-- Back Link -->
+        <a href="/" class="inline-flex items-center gap-2 text-sm font-sans font-bold text-accent-primary hover:text-foreground-primary transition-colors mb-8">
+          &larr; Back to Portfolio
+        </a>
 
-      <!-- Featured Image -->
-      <div class="relative w-full rounded border border-border-subtle bg-surface-secondary overflow-hidden aspect-[16/9] featured-image">
-        <Image 
-          width={1000} 
-          height={562}
-          src={entry.data.image} 
-          alt={entry.data.title} 
-          class="object-cover w-full h-full"
-        />
-      </div>
+        <!-- Featured Image -->
+        <div class="relative w-full rounded border border-border-subtle bg-surface-secondary overflow-hidden aspect-[16/9] featured-image">
+          <Image
+            width={1000}
+            height={562}
+            src={entry.data.image}
+            alt={entry.data.title}
+            loading="eager"
+            fetchpriority="high"
+            class="object-cover w-full h-full"
+          />
+        </div>
 
-      <!-- Article Header -->
-      <div class="relative w-full mt-10 mb-8">
-        <p class="font-sans text-xs md:text-sm tracking-widest text-accent-primary font-medium uppercase mb-2">
-          {entry.data.tag.map((t: string) => t.toUpperCase()).join(' • ')}
-        </p>
-        <h1 class="font-serif font-bold text-3xl md:text-5xl text-foreground-primary leading-tight mt-0 mb-4">
-          {entry.data.title}
-        </h1>
-        <div class="h-[1px] w-full bg-border-subtle transition-colors duration-300 my-6"></div>
-      </div>
+        <!-- Article Header -->
+        <div class="relative w-full mt-10 mb-8">
+          <p class="font-sans text-xs md:text-sm tracking-widest text-accent-primary font-medium uppercase mb-2">
+            {entry.data.tag.map((t: string) => t.toUpperCase()).join(' • ')}
+          </p>
+          <h1 class="font-serif font-bold text-3xl md:text-5xl text-foreground-primary leading-tight mt-0 mb-4">
+            {entry.data.title}
+          </h1>
+          <div class="h-[1px] w-full bg-border-subtle transition-colors duration-300 my-6"></div>
+        </div>
 
-      <!-- MDX Content -->
-      <div class="prose dark:prose-invert max-w-none text-base md:text-lg text-foreground-secondary leading-relaxed font-sans mb-12">
-        <Content />
-      </div>
+        <!-- MDX Content -->
+        <div class="prose dark:prose-invert max-w-none text-base md:text-lg text-foreground-secondary leading-relaxed font-sans mb-12">
+          <Content />
+        </div>
 
-      <!-- Navigation Row -->
-      <div class="h-[1px] w-full bg-border-subtle transition-colors duration-300 my-12"></div>
-      <div class="flex justify-between items-center w-full font-sans text-sm text-foreground-secondary pb-12">
-        {previous ? (
-          <a href={`/article/${previous.slug}`} class="flex flex-col items-start gap-1 group no-underline">
-            <span class="text-xs uppercase tracking-wider text-foreground-muted group-hover:text-accent-primary transition-colors">&larr; Previous Project</span>
-            <span class="font-serif font-bold text-base md:text-lg text-foreground-primary group-hover:text-accent-primary transition-colors leading-tight">{previous.data.title}</span>
-          </a>
-        ) : <div></div>}
-        {next ? (
-          <a href={`/article/${next.slug}`} class="flex flex-col items-end gap-1 group no-underline">
-            <span class="text-xs uppercase tracking-wider text-foreground-muted group-hover:text-accent-primary transition-colors">Next Project &rarr;</span>
-            <span class="font-serif font-bold text-base md:text-lg text-foreground-primary group-hover:text-accent-primary transition-colors leading-tight">{next.data.title}</span>
-          </a>
-        ) : <div></div>}
+        <!-- Navigation Row -->
+        {(previous || next) && (
+          <>
+            <div class="h-[1px] w-full bg-border-subtle transition-colors duration-300 my-12"></div>
+            <nav aria-label="Project pagination" class="flex justify-between items-center gap-6 w-full font-sans text-sm text-foreground-secondary pb-12">
+              {previous ? (
+                <a href={`/article/${previous.slug}`} class="flex flex-col items-start gap-1 group no-underline max-w-[45%]">
+                  <span class="text-xs uppercase tracking-wider text-foreground-muted group-hover:text-accent-primary transition-colors">&larr; Previous Project</span>
+                  <span class="font-serif font-bold text-base md:text-lg text-foreground-primary group-hover:text-accent-primary transition-colors leading-tight">{previous.data.title}</span>
+                </a>
+              ) : <div></div>}
+              {next ? (
+                <a href={`/article/${next.slug}`} class="flex flex-col items-end text-right gap-1 group no-underline max-w-[45%]">
+                  <span class="text-xs uppercase tracking-wider text-foreground-muted group-hover:text-accent-primary transition-colors">Next Project &rarr;</span>
+                  <span class="font-serif font-bold text-base md:text-lg text-foreground-primary group-hover:text-accent-primary transition-colors leading-tight">{next.data.title}</span>
+                </a>
+              ) : <div></div>}
+            </nav>
+          </>
+        )}
       </div>
-    </div>
-  </div>
+    </main>
+  )}
 
   <!-- Lightbox Overlay -->
-  <div id="lightbox" class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 opacity-0 pointer-events-none transition-opacity duration-300 backdrop-blur-sm">
+  <div
+    id="lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Image viewer"
+    aria-hidden="true"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 opacity-0 pointer-events-none transition-opacity duration-300 backdrop-blur-sm"
+  >
     <!-- Close Button -->
-    <button id="lightbox-close" class="absolute top-4 right-4 text-white hover:text-accent-primary transition-colors p-2 z-20" aria-label="Close image view">
-      <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+    <button id="lightbox-close" type="button" class="absolute top-4 right-4 text-white hover:text-accent-primary transition-colors p-2 z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white rounded" aria-label="Close image view">
+      <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
       </svg>
     </button>
-    
+
     <!-- Prev Arrow Button -->
-    <button id="lightbox-prev" class="absolute left-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white hover:scale-110 transition-all p-2 z-20" aria-label="Previous image">
-      <svg class="w-10 h-10 md:w-12 md:h-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+    <button id="lightbox-prev" type="button" class="absolute left-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white hover:scale-110 transition-all p-2 z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white rounded" aria-label="Previous image">
+      <svg class="w-10 h-10 md:w-12 md:h-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
       </svg>
     </button>
 
     <!-- Next Arrow Button -->
-    <button id="lightbox-next" class="absolute right-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white hover:scale-110 transition-all p-2 z-20" aria-label="Next image">
-      <svg class="w-10 h-10 md:w-12 md:h-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+    <button id="lightbox-next" type="button" class="absolute right-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white hover:scale-110 transition-all p-2 z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white rounded" aria-label="Next image">
+      <svg class="w-10 h-10 md:w-12 md:h-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
       </svg>
     </button>
@@ -114,17 +143,22 @@ const { Content } = await entry.render();
   <script>
     const initLightbox = () => {
       const lightbox = document.getElementById('lightbox');
-      const lightboxImg = document.getElementById('lightbox-img') as HTMLImageElement;
+      const lightboxImg = document.getElementById('lightbox-img') as HTMLImageElement | null;
       const closeBtn = document.getElementById('lightbox-close');
       const prevBtn = document.getElementById('lightbox-prev');
       const nextBtn = document.getElementById('lightbox-next');
-      const proseImages = Array.from(document.querySelectorAll('.prose img, .featured-image img')) as HTMLImageElement[];
 
-      if (!lightbox || !lightboxImg || !closeBtn || !prevBtn || !nextBtn || proseImages.length === 0) return;
+      const proseImages = (
+        Array.from(document.querySelectorAll('.prose img, .featured-image img')) as HTMLImageElement[]
+      ).filter((img) => !img.closest('[data-no-lightbox]') && !img.closest('a'));
+
+      if (!lightbox || !lightboxImg || !closeBtn || !prevBtn || !nextBtn || proseImages.length === 0) {
+        return;
+      }
 
       let currentIndex = 0;
+      let lastTrigger: HTMLElement | null = null;
 
-      // Hide navigation arrows if there is 1 or 0 images
       if (proseImages.length <= 1) {
         prevBtn.style.display = 'none';
         nextBtn.style.display = 'none';
@@ -136,37 +170,42 @@ const { Content } = await entry.render();
       const updateImage = (index: number) => {
         currentIndex = index;
         const currentImg = proseImages[currentIndex];
-        
-        lightboxImg.classList.add('opacity-0', 'scale-98');
+
+        lightboxImg.classList.add('opacity-0', 'scale-95');
         setTimeout(() => {
           lightboxImg.src = currentImg.src;
           lightboxImg.alt = currentImg.alt;
-          lightboxImg.classList.remove('opacity-0', 'scale-98');
+          lightboxImg.classList.remove('opacity-0', 'scale-95');
         }, 150);
       };
 
-      const openLightbox = (index: number) => {
+      const openLightbox = (index: number, trigger?: HTMLElement) => {
         currentIndex = index;
+        lastTrigger = trigger ?? null;
         const currentImg = proseImages[currentIndex];
         lightboxImg.src = currentImg.src;
         lightboxImg.alt = currentImg.alt;
-        
+
         lightbox.classList.remove('opacity-0', 'pointer-events-none');
+        lightbox.setAttribute('aria-hidden', 'false');
         setTimeout(() => {
           lightboxImg.classList.remove('scale-95');
           lightboxImg.classList.add('scale-100');
         }, 10);
         document.body.style.overflow = 'hidden';
+        closeBtn.focus();
       };
 
       const closeLightbox = () => {
         lightbox.classList.add('opacity-0', 'pointer-events-none');
+        lightbox.setAttribute('aria-hidden', 'true');
         lightboxImg.classList.remove('scale-100');
         lightboxImg.classList.add('scale-95');
         document.body.style.overflow = '';
         setTimeout(() => {
           lightboxImg.src = '';
         }, 300);
+        lastTrigger?.focus();
       };
 
       const showPrev = (e?: Event) => {
@@ -183,8 +222,17 @@ const { Content } = await entry.render();
 
       proseImages.forEach((img, index) => {
         img.classList.add('cursor-zoom-in', 'transition-transform', 'duration-200', 'hover:scale-[1.01]');
+        img.setAttribute('tabindex', '0');
+        img.setAttribute('role', 'button');
+        img.setAttribute('aria-label', img.alt ? `View image fullscreen: ${img.alt}` : 'View image fullscreen');
         img.addEventListener('click', () => {
-          openLightbox(index);
+          openLightbox(index, img);
+        });
+        img.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openLightbox(index, img);
+          }
         });
       });
 
@@ -200,7 +248,7 @@ const { Content } = await entry.render();
 
       const handleKeyDown = (e: KeyboardEvent) => {
         if (lightbox.classList.contains('pointer-events-none')) return;
-        
+
         if (e.key === 'Escape') {
           closeLightbox();
         } else if (e.key === 'ArrowLeft' && proseImages.length > 1) {
@@ -214,6 +262,7 @@ const { Content } = await entry.render();
 
       return () => {
         window.removeEventListener('keydown', handleKeyDown);
+        document.body.style.overflow = '';
       };
     };
 
@@ -221,6 +270,12 @@ const { Content } = await entry.render();
     document.addEventListener('astro:page-load', () => {
       if (cleanup) cleanup();
       cleanup = initLightbox();
+    });
+    document.addEventListener('astro:before-swap', () => {
+      if (cleanup) {
+        cleanup();
+        cleanup = undefined;
+      }
     });
   </script>
 </Layout>

@@ -1,40 +1,100 @@
 ---
-import { ViewTransitions } from 'astro:transitions';
-import { GoogleFontsOptimizer } from "astro-google-fonts-optimizer";
-import Header from "../components/Header.astro"
-import Footer from "../components/Footer.astro"
+import { ClientRouter } from 'astro:transitions'
+import { GoogleFontsOptimizer } from 'astro-google-fonts-optimizer'
+import Header from '../components/Header.astro'
+import Footer from '../components/Footer.astro'
 
-const { title } = Astro.props;
+interface Props {
+  title: string
+  description?: string
+  image?: string
+  type?: 'website' | 'article'
+  noindex?: boolean
+}
+
+const {
+  title,
+  description = 'Senior Software Engineer specializing in performance, accessibility, and scale with 15+ years producing enterprise software across Node.js, .NET, React, and TypeScript.',
+  image,
+  type = 'website',
+  noindex = false,
+} = Astro.props
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site)
+const ogImageURL = image ? new URL(image, Astro.site).toString() : undefined
 ---
 
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="canonical" href={canonicalURL} />
     <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <title>{title}</title>
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content="Joel Stransky" />
+    {ogImageURL && <meta property="og:image" content={ogImageURL} />}
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content={ogImageURL ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImageURL && <meta name="twitter:image" content={ogImageURL} />}
+
     <GoogleFontsOptimizer url="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Space+Grotesk:wght@300..700&family=Inter:wght@300;400;500;600;700&display=swap">
     </GoogleFontsOptimizer>
     <script is:inline>
-      const theme = (() => {
-        const value = `; ${document.cookie}`;
-        const parts = value.split(`; theme=`);
-        if (parts.length === 2) {
-          return parts.pop().split(';').shift();
+      (() => {
+        const getStoredTheme = () => {
+          const value = `; ${document.cookie}`;
+          const parts = value.split('; theme=');
+          if (parts.length === 2) {
+            const theme = parts.pop().split(';').shift();
+            if (theme === 'light' || theme === 'dark') {
+              return theme;
+            }
+          }
+          return 'dark';
+        };
+
+        const applyTheme = (doc) => {
+          const theme = getStoredTheme();
+          const root = doc.documentElement;
+          if (theme === 'light') {
+            root.classList.remove('dark');
+          } else {
+            root.classList.add('dark');
+          }
+          document.cookie = `theme=${theme}; max-age=31536000; path=/; SameSite=Lax`;
+        };
+
+        applyTheme(document);
+
+        if (!window.__themeTransitionBound) {
+          window.__themeTransitionBound = true;
+          document.addEventListener('astro:before-swap', (event) => {
+            if (event.newDocument) {
+              applyTheme(event.newDocument);
+              event.newDocument.documentElement.style.removeProperty('--surface-primary');
+            }
+          });
+          document.addEventListener('astro:after-swap', () => {
+            applyTheme(document);
+          });
         }
-        return 'dark';
       })();
-      if (theme === 'light') {
-        document.documentElement.classList.remove('dark');
-      } else {
-        document.documentElement.classList.add('dark');
-      }
-      document.cookie = `theme=${theme}; max-age=31536000; path=/; SameSite=Lax`;
     </script>
-    <ViewTransitions />
+    <ClientRouter />
   </head>
 
   <body class="font-body text-base antialiased flex flex-col min-h-screen bg-surface-primary text-foreground-primary transition-colors duration-300 font-normal">

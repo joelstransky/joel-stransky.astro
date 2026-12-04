@@ -83,8 +83,11 @@ const experiences = [
 const domains = ["Front End", "UI", "UX", "Tools", "DevOps"];
 ---
 
-<Layout title="CV - Joel Stransky | Senior Software Engineer">
-  <main class="w-full bg-surface-primary text-foreground-primary transition-colors duration-300">
+<Layout
+  title="CV - Joel Stransky | Senior Software Engineer"
+  description="Curriculum Vitae for Joel Stransky — Senior Software Engineer specializing in performance, WCAG accessibility, React, TypeScript, Node.js, and .NET."
+>
+  <main class="w-full flex-1 bg-surface-primary text-foreground-primary transition-colors duration-300">
     <div class="mx-auto px-6 md:px-24 max-w-4xl py-16 md:py-24">
       
       <!-- Header / Contact Info -->
@@ -103,15 +106,15 @@ const domains = ["Front End", "UI", "UX", "Tools", "DevOps"];
               stranskydesign@gmail.com
             </a>
           </p>
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 font-sans text-xs md:text-sm text-foreground-secondary">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-3 font-sans text-xs md:text-sm text-foreground-secondary">
             <a href="https://joelstransky.netlify.app" class="hover:text-accent-primary transition-colors no-underline">
               joelstransky.netlify.app
             </a>
-            <span class="text-border-card">•</span>
+            <span class="hidden sm:inline text-border-card" aria-hidden="true">•</span>
             <a href="https://linkedin.com/in/joelstransky/" target="_blank" rel="noopener noreferrer" class="hover:text-accent-primary transition-colors no-underline">
               linkedin.com/in/joelstransky
             </a>
-            <span class="text-border-card">•</span>
+            <span class="hidden sm:inline text-border-card" aria-hidden="true">•</span>
             <a href="https://github.com/joelstransky" target="_blank" rel="noopener noreferrer" class="hover:text-accent-primary transition-colors no-underline">
               github.com/joelstransky
             </a>
