@@ -16,7 +16,7 @@ interface Props {
 
 const {
   title,
-  description = 'Senior Software Engineer specializing in performance, accessibility, and scale with 15+ years producing enterprise software across Node.js, .NET, React, and TypeScript.',
+  description = 'Senior Design & Frontend Engineer with 15+ years building modular UI platforms, design systems, and API/system bridges across React, TypeScript, .NET, Node.js, and Rust.',
   image,
   type = 'website',
   noindex = false,
@@ -80,13 +80,7 @@ const ogImageURL = image ? new URL(image, Astro.site).toString() : undefined
               return subtheme;
             }
           }
-          // Auto-enable Christmas sub-theme during December (and early Jan) unless explicitly disabled
-          const now = new Date();
-          const m = now.getMonth();
-          const d = now.getDate();
-          if (m === 11 || (m === 0 && d <= 5)) {
-            return 'christmas';
-          }
+          // Default seasonal theme to OFF on first load (opt-in Easter egg via navbar toggle)
           return 'none';
         };
 
@@ -142,8 +136,8 @@ const ogImageURL = image ? new URL(image, Astro.site).toString() : undefined
     --surface-inverse: #131030;
     
     --foreground-primary: #131030;
-    --foreground-secondary: #4a4568;
-    --foreground-muted: #8882a6;
+    --foreground-secondary: #403b5c;
+    --foreground-muted: #5c567a;
     --foreground-inverse: #ffffff;
     
     --border-primary: #d2cdea;
@@ -151,9 +145,9 @@ const ogImageURL = image ? new URL(image, Astro.site).toString() : undefined
     --border-card: #6292B8;
     --powder-blue: #6292B8;
     
-    --accent-primary: #635BFF;
+    --accent-primary: #4f46e5;
     --accent-secondary: #8A3A00;
-    --accent-tertiary: #FF006E;
+    --accent-tertiary: #b80054;
     
     --font-serif: "Playfair Display", serif;
     --font-sans: "Space Grotesk", sans-serif;
@@ -167,8 +161,8 @@ const ogImageURL = image ? new URL(image, Astro.site).toString() : undefined
     --surface-inverse: #08061b;
     
     --foreground-primary: #f0f4ff;
-    --foreground-secondary: #bac7e3;
-    --foreground-muted: #5c6d8c;
+    --foreground-secondary: #c4d0ea;
+    --foreground-muted: #94a3c4;
     --foreground-inverse: #ffffff;
     
     --border-primary: #1f244c;
@@ -176,9 +170,9 @@ const ogImageURL = image ? new URL(image, Astro.site).toString() : undefined
     --border-card: #4A7A9E;
     --powder-blue: #4A7A9E;
     
-    --accent-primary: #948cff;
+    --accent-primary: #9b94ff;
     --accent-secondary: #ffb13b;
-    --accent-tertiary: #ff52a3;
+    --accent-tertiary: #ff6bb0;
   }
 
   .card-image:after {

@@ -1,16 +1,16 @@
 {
-  "title": "Joel Stransky | Senior Software Engineer",
-  "description": "Senior developer specializing in performance, accessibility, and scale with 15+ years producing enterprise software across Node.js, .NET, React, and TypeScript.",
+  "title": "Joel Stransky — Senior Design & Frontend Engineer",
+  "description": "Senior Design & Frontend Engineer with 15+ years building modular UI platforms, design systems, and API/system bridges across React, TypeScript, .NET, Node.js, and Rust.",
   "base_url": "/",
-  "keywords": ["Senior Software Engineer", "React", "TypeScript", "Node.js", ".NET", "Accessibility", "WCAG", "Performance", "UI/UX"],
+  "keywords": ["Senior Design Engineer", "Senior Frontend Engineer", "UI Platform", "Design Systems", "React", "TypeScript", "Node.js", ".NET", "Rust", "Accessibility", "WCAG", "Performance"],
   "logo": "assets/m.png",
   "favicon": "assets/m_w.png",
   "url": "/",
   "socials": [
     {
       "target": "_blank",
-      "name": "&#120143;",
-      "link": "https://twitter.com/joelstransky"
+      "name": "X",
+      "link": "https://x.com/joelstransky"
     }
   ]
 }

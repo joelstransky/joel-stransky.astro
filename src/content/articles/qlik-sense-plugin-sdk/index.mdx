@@ -1,0 +1,34 @@
+---
+title: "Qlik Sense Plugin SDK: Bridging Undocumented Nebula.js APIs with React & Shadcn UI"
+date: 2026-08-15
+description: "Reverse-engineered sparsely documented Nebula.js APIs into a reusable React, TypeScript, Tailwind, Shadcn UI, and CVA plugin SDK supporting low-code property panels, print rendering, and schema migrations."
+image: 'assets/case-studies/qlik-sense-plugin-sdk.png'
+tag: [React, TypeScript, Tailwind CSS, Shadcn UI, CVA, Nebula.js]
+layoutType: article
+---
+
+## Problem
+
+While migrating acquired **QlikView** applications to **Qlik Sense** at College Loan Corporation (Edvisors), our data science products required custom, low-code visualization extensions that went well beyond Qlik's stock charting widgets.
+
+Building extensions directly against Qlik's **Nebula.js** runtime introduced three recurring engineering bottlenecks:
+
+- **Sparsely documented host APIs:** Critical lifecycle behaviors, layout hooks, and export signals were under-documented or only discoverable by reading source internals.
+- **No shared UI foundation:** Each extension risked duplicating styling, interaction primitives, and configuration plumbing.
+- **Upgrade & export fragility:** Evolving visualization schemas could break existing sheets, and headless print/PDF rendering behaved differently from live browser sessions.
+
+## Architecture
+
+Instead of treating each visualization as a one-off widget, I reverse-engineered the underlying Nebula.js lifecycle and built a **reusable component and plugin SDK** with a clean boundary between Qlik's host engine and our React UI layer.
+
+1. **Nebula.js Adapter Layer:** Isolated Qlik HyperCube subscriptions, selection state, and host lifecycle hooks behind typed TypeScript adapters so UI components receive clean, predictable downward data flow.
+2. **Modular UI System (`React` + `TypeScript` + `Tailwind` + `Shadcn UI` + `CVA`):** Composed accessible primitives and Class Variance Authority (CVA) variants so every extension shares consistent tokens, spacing, and interaction patterns.
+3. **Low-Code Property Panels:** Abstracted Qlik's declarative property-panel definitions so data analysts and authors can configure visual options, formatting, and behaviors directly in the Qlik Sense editor without touching code.
+4. **Print Rendering Support:** Wired deterministic render-completion handling so custom React visualizations export cleanly when Qlik's print and snapshot pipelines capture sheets.
+5. **Schema Migrations:** Added versioned property-migration routines that upgrade saved extension configurations on load, preserving backward compatibility as SDK capabilities evolve.
+
+## Outcome
+
+- Delivered a standardized, reusable **React + TypeScript + Shadcn UI** SDK for shipping low-code Qlik Sense extensions.
+- Enabled seamless migration of legacy QlikView workflows into maintainable, component-driven Qlik Sense visualizations with print support and safe schema upgrades.
+- Eliminated repetitive boilerplate by treating each extension as a small, self-contained modular app built on shared UI primitives.

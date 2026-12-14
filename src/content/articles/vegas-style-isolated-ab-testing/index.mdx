@@ -1,0 +1,31 @@
+---
+title: "Vegas.com: Style-Isolated Live A/B Experimentation"
+date: 2026-08-05
+description: "Engineered CSS style-isolation techniques for an in-house live monkey-patching A/B testing runtime to safely inject interactive components on high-traffic pages without CSS bleed or full CI/CD deploys."
+image: 'assets/case-studies/vegas-style-isolated-ab.png'
+tag: [React, TypeScript, CSS Isolation, Storybook, A/B Testing]
+layoutType: article
+---
+
+## Problem
+
+At **Vegas.com**, optimizing conversion on high-traffic booking and landing pages required rapid live A/B experimentation. Waiting on full CI/CD release cycles across mixed React and legacy codebases slowed down test velocity—so the team relied on an in-house live monkey-patching runtime to inject experiment variants directly into production pages.
+
+Injecting interactive UI onto live production DOMs carries a classic frontend hazard: **bidirectional CSS bleed**.
+
+- Broad legacy host stylesheets cascade into injected experiment components and break typography, spacing, or form controls.
+- Experiment styles can accidentally leak out and regress critical navigation, pricing, or checkout layouts on high-traffic pages.
+
+## Architecture
+
+To make live UI injection predictable and safe for engineering and product teams:
+
+1. **CSS Style-Isolation Boundary:** Engineered disciplined CSS isolation techniques for the in-house monkey-patching runtime—scoping experiment roots and resetting inherited rules so injected interactive components rendered deterministically without inbound or outbound CSS bleed.
+2. **Deploy-Free Experimentation Velocity:** Enabled interactive UI experiments to mount safely onto live high-traffic pages without requiring full CI/CD deploys for every test iteration.
+3. **Component & Testing Standards:** Standardized React component patterns, **Storybook** documentation, and automated test coverage across both modern React and legacy codebases so winning experiments could graduate cleanly into production.
+
+## Outcome
+
+- Raised high-traffic page conversion through reliable, data-driven live A/B tests.
+- Eliminated layout regressions caused by global stylesheet collisions during live DOM injection.
+- Improved long-term stability across React and legacy codebases via formal Storybook documentation, shared component patterns, and automated testing.

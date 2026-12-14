@@ -6,7 +6,7 @@ image: 'assets/www-hawaii-edu-ohr-4.png' # Add image post (optional)
 tag: [wordpress, php, mySQL, html, css, javascript] # add tag
 ---
 
-There is no roadblock I don’t see as a challenge. This project is proof that I will go to any length to find a way over, under or around any problem so matter how much source I have to sift through.
+There is no roadblock I don’t see as a challenge. This project is proof that I will go to any length to find a way over, under or around any problem no matter how much source I have to sift through.
 
 |                                                                                           |                                                                                           |
 | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |

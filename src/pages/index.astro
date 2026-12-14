@@ -5,56 +5,59 @@ import Layout from '../layouts/Layout.astro'
 import Card from '../components/Card.astro'
 import Hero from '../components/Hero.astro'
 import StringLights from '../components/StringLights.astro'
-import featuredImage from '../assets/edvisors/design-exploration-lender-cards2.png'
+import featuredImage from '../assets/tailorbird/cover.png'
 
 const allArticles = await getCollection('articles')
-const articles = allArticles
-  .filter((article) => !article.data.hidden)
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+const visibleArticles = allArticles.filter((article) => !article.data.hidden)
+const bySlug = new Map(visibleArticles.map((article) => [article.slug, article]))
 
-const featuredSlug = 'edvisors-design-exploration'
+const pickOrdered = (slugs: string[]) =>
+  slugs.map((slug) => bySlug.get(slug)).filter((a): a is NonNullable<typeof a> => Boolean(a))
 
-const appSlugs = [
-  'tailorbird',
-  'jobform-autofill',
-  'bubble-park-beta',
-  'kite-screen',
-  'uh-office-of-title-ix',
-  'uh-office-of-human-resources',
-  'superb',
-  'hopone',
-  'nook-color-kids-reader',
-  'the-living-glass-conversation',
-  'cultureplayer',
-  'dont-explode',
-  'announcing-dont-explode',
-]
+const featuredArticle = bySlug.get('tailorbird')
 
-const designSlugs = [
+const enterpriseArticles = pickOrdered([
+  'qlik-sense-plugin-sdk',
   'edvisors-design-exploration',
-  'military-intelligence-instructor-badge',
-  'the-endless-mural',
-  'military-adaptive-sports-program',
-  'the-early-years',
-  'what-steve-jobs-meant-to-me',
-]
+  'konami-embedded-chromium',
+  'vegas-style-isolated-ab-testing',
+])
 
-const modelingSlugs = [
-  'game-resolution-bust',
-  'mio-bottle-product-shot',
-  'lip-sync-animation-test',
-  'the-griffon',
-]
+const engineeringArticles = pickOrdered([
+  'jobform-autofill',
+  'kite-screen',
+  'bubble-park-beta',
+])
 
-const featuredArticle = articles.find((a) => a.slug === featuredSlug)
-const appArticles = articles.filter((a) => appSlugs.includes(a.slug))
-const designArticles = articles.filter(
-  (a) => designSlugs.includes(a.slug) && a.slug !== featuredSlug
-)
-const modelingArticles = articles.filter((a) => modelingSlugs.includes(a.slug))
+const installations = [
+  {
+    eyebrow: 'IBM • AUTOMATA STUDIOS',
+    title: 'IBM Watson (Jeopardy!)',
+    summary:
+      'Engineered interactive graphics and visual UI components showcased on the IBM Watson Jeopardy! exhibition.',
+    href: null,
+  },
+  {
+    eyebrow: 'SMITHSONIAN • AUTOMATA STUDIOS',
+    title: 'Transformers Stop-Motion Kiosk',
+    summary:
+      'Built a touch-screen stop-motion kiosk with custom swipe, tap, and long-press gesture detection engineered prior to standard gesture APIs.',
+    href: null,
+  },
+  {
+    eyebrow: 'BARNES & NOBLE • AUTOMATA STUDIOS',
+    title: 'Nook Color Android ↔ AIR Bridge',
+    summary:
+      'Built cross-platform children’s reader apps powered by a custom string-RPC Android ↔ Adobe AIR bridge exposing orientation, mic, speakers, and filesystem APIs.',
+    href: '/article/nook-color-kids-reader',
+  },
+]
 ---
 
-<Layout title="Joel Stransky: Sr. Front End" image={featuredImage.src}>
+<Layout
+  title="Joel Stransky — Senior Design & Frontend Engineer"
+  image={featuredImage.src}
+>
   <script>
     let cleanupScrollBg: (() => void) | undefined;
 
@@ -92,17 +95,17 @@ const modelingArticles = articles.filter((a) => modelingSlugs.includes(a.slug))
       ];
 
       const christmasDarkColors = [
-        parseHex('#060e1a'), // Starry winter night
-        parseHex('#0a1b2e'), // Frosty midnight blue
-        parseHex('#0a1f1d'), // Deep winter pine
-        parseHex('#071222'), // Glacial night sky
+        parseHex('#060e1a'),
+        parseHex('#0a1b2e'),
+        parseHex('#0a1f1d'),
+        parseHex('#071222'),
       ];
 
       const christmasLightColors = [
-        parseHex('#eaf2fb'), // Alpine snow morning
-        parseHex('#e3effb'), // Glacial sky
-        parseHex('#e8f4f1'), // Crisp frosted pine mist
-        parseHex('#edf3fb'), // Winter twilight
+        parseHex('#eaf2fb'),
+        parseHex('#e3effb'),
+        parseHex('#e8f4f1'),
+        parseHex('#edf3fb'),
       ];
 
       const interpolateColors = (color1: number[], color2: number[], factor: number) => {
@@ -177,12 +180,12 @@ const modelingArticles = articles.filter((a) => modelingSlugs.includes(a.slug))
   </script>
 
   <main data-scroll-bg class="relative bg-surface-primary transition-colors duration-300 flex-1">
-    <div class="mx-auto px-6 md:px-24 max-w-7xl pb-16">
+    <div class="mx-auto px-6 md:px-24 max-w-7xl pb-20">
       <Hero />
 
-      <!-- Featured Case Study -->
+      <!-- Featured Case Study: Tailorbird -->
       {featuredArticle && (
-        <section class="mt-12 flex flex-col gap-8">
+        <section id="featured-work" class="mt-8 scroll-mt-8 flex flex-col gap-8">
           <div class="flex flex-col gap-4 w-full">
             <div class="h-[1px] w-full bg-border-subtle transition-colors duration-300"></div>
             <h2 class="font-serif font-bold text-2xl md:text-3xl text-foreground-primary">
@@ -199,7 +202,7 @@ const modelingArticles = articles.filter((a) => modelingSlugs.includes(a.slug))
                 image={featuredImage}
                 tags={featuredArticle.data.tag}
                 body={featuredArticle.body}
-                section="design"
+                section="featured"
                 isFeatured={true}
               />
             </StringLights>
@@ -207,17 +210,22 @@ const modelingArticles = articles.filter((a) => modelingSlugs.includes(a.slug))
         </section>
       )}
 
-      <!-- Section 1: Application Engineering -->
-      {appArticles.length > 0 && (
-        <section class="mt-12 flex flex-col gap-8">
+      <!-- Enterprise UI Systems & Architecture -->
+      {enterpriseArticles.length > 0 && (
+        <section class="mt-16 flex flex-col gap-8">
           <div class="flex flex-col gap-4 w-full">
             <div class="h-[1px] w-full bg-border-subtle transition-colors duration-300"></div>
-            <h2 class="font-serif font-bold text-2xl md:text-3xl text-foreground-primary">
-              Front End & Game Development
-            </h2>
+            <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+              <h2 class="font-serif font-bold text-2xl md:text-3xl text-foreground-primary m-0">
+                Enterprise UI Systems &amp; Architecture
+              </h2>
+              <p class="font-sans text-sm text-foreground-muted m-0">
+                Design systems, SDKs, and platform bridges shipped in production
+              </p>
+            </div>
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-2 portfolio gap-8">
-            {appArticles.map((article, index) => (
+            {enterpriseArticles.map((article, index) => (
               index === 0 ? (
                 <StringLights theme="christmas">
                   <Card
@@ -228,7 +236,7 @@ const modelingArticles = articles.filter((a) => modelingSlugs.includes(a.slug))
                     image={article.data.image}
                     tags={article.data.tag}
                     body={article.body}
-                    section="app"
+                    section="enterprise"
                   />
                 </StringLights>
               ) : (
@@ -240,7 +248,7 @@ const modelingArticles = articles.filter((a) => modelingSlugs.includes(a.slug))
                   image={article.data.image}
                   tags={article.data.tag}
                   body={article.body}
-                  section="app"
+                  section="enterprise"
                 />
               )
             ))}
@@ -248,87 +256,96 @@ const modelingArticles = articles.filter((a) => modelingSlugs.includes(a.slug))
         </section>
       )}
 
-      <!-- Section 2: Design Engineering -->
-      {designArticles.length > 0 && (
-        <section class="mt-20 flex flex-col gap-8">
+      <!-- Selected Engineering & Tools -->
+      {engineeringArticles.length > 0 && (
+        <section class="mt-16 flex flex-col gap-8">
           <div class="flex flex-col gap-4 w-full">
             <div class="h-[1px] w-full bg-border-subtle transition-colors duration-300"></div>
-            <h2 class="font-serif font-bold text-2xl md:text-3xl text-foreground-primary">
-              Product Design & Digital Art
-            </h2>
+            <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+              <h2 class="font-serif font-bold text-2xl md:text-3xl text-foreground-primary m-0">
+                Tools, Extensions &amp; Interactive Engineering
+              </h2>
+              <p class="font-sans text-sm text-foreground-muted m-0">
+                Browser automation, Chrome extensions, and TypeScript game architecture
+              </p>
+            </div>
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-2 portfolio gap-8">
-            {designArticles.map((article, index) => (
-              index === 0 ? (
-                <StringLights theme="christmas">
-                  <Card
-                    index={index + 1}
-                    slug={article.slug}
-                    title={article.data.title}
-                    description={article.data.description}
-                    image={article.data.image}
-                    tags={article.data.tag}
-                    body={article.body}
-                    section="design"
-                  />
-                </StringLights>
-              ) : (
-                <Card
-                  index={index + 1}
-                  slug={article.slug}
-                  title={article.data.title}
-                  description={article.data.description}
-                  image={article.data.image}
-                  tags={article.data.tag}
-                  body={article.body}
-                  section="design"
-                />
-              )
+            {engineeringArticles.map((article, index) => (
+              <Card
+                index={index}
+                slug={article.slug}
+                title={article.data.title}
+                description={article.data.description}
+                image={article.data.image}
+                tags={article.data.tag}
+                body={article.body}
+                section="engineering"
+              />
             ))}
           </div>
         </section>
       )}
 
-      <!-- Section 3: 3D Modeling -->
-      {modelingArticles.length > 0 && (
-        <section class="mt-20 flex flex-col gap-8">
-          <div class="flex flex-col gap-4 w-full">
-            <div class="h-[1px] w-full bg-border-subtle transition-colors duration-300"></div>
-            <h2 class="font-serif font-bold text-2xl md:text-3xl text-foreground-primary">
-              3D Character & Prop Art
+      <!-- Notable Interactive Installations -->
+      <section class="mt-16 flex flex-col gap-8">
+        <div class="flex flex-col gap-4 w-full">
+          <div class="h-[1px] w-full bg-border-subtle transition-colors duration-300"></div>
+          <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+            <h2 class="font-serif font-bold text-2xl md:text-3xl text-foreground-primary m-0">
+              Notable Interactive Installations
             </h2>
+            <p class="font-sans text-sm text-foreground-muted m-0">
+              High-visibility exhibition &amp; cross-platform hardware bridges
+            </p>
           </div>
-          <div class="grid grid-cols-1 lg:grid-cols-2 portfolio gap-8">
-            {modelingArticles.map((article, index) => (
-              index === 0 ? (
-                <StringLights theme="christmas">
-                  <Card
-                    index={index + 1}
-                    slug={article.slug}
-                    title={article.data.title}
-                    description={article.data.description}
-                    image={article.data.image}
-                    tags={article.data.tag}
-                    body={article.body}
-                    section="modeling"
-                  />
-                </StringLights>
-              ) : (
-                <Card
-                  index={index + 1}
-                  slug={article.slug}
-                  title={article.data.title}
-                  description={article.data.description}
-                  image={article.data.image}
-                  tags={article.data.tag}
-                  body={article.body}
-                  section="modeling"
-                />
-              )
-            ))}
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {installations.map((item) => (
+            <div class="rounded border border-border-card bg-surface-secondary p-6 flex flex-col justify-between gap-4 transition-colors">
+              <div class="flex flex-col gap-2">
+                <p class="font-sans text-[11px] tracking-wider text-accent-primary font-medium uppercase m-0">
+                  {item.eyebrow}
+                </p>
+                <h3 class="font-serif font-bold text-lg md:text-xl text-foreground-primary m-0 leading-snug">
+                  {item.title}
+                </h3>
+                <p class="font-sans text-sm text-foreground-secondary leading-relaxed m-0 mt-1">
+                  {item.summary}
+                </p>
+              </div>
+              {item.href && (
+                <a
+                  href={item.href}
+                  class="font-sans text-xs md:text-sm font-bold text-accent-primary hover:text-foreground-primary transition-colors inline-flex items-center gap-1 no-underline w-fit"
+                >
+                  Read project note &rarr;
+                </a>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- Archive Callout -->
+      <section class="mt-16">
+        <div class="rounded border border-border-subtle bg-surface-secondary/60 px-6 py-6 md:px-8 md:py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h2 class="font-serif font-bold text-xl text-foreground-primary m-0">
+              Earlier Craft, WordPress &amp; 3D Art (2009–2017)
+            </h2>
+            <p class="font-sans text-sm text-foreground-secondary m-0">
+              Enterprise WordPress architecture, early interactive essays, military graphic badges, and ZBrush/Maya 3D art.
+            </p>
           </div>
-        </section>
-      )}
+          <a
+            href="/archive"
+            class="shrink-0 inline-flex items-center justify-center px-5 py-2.5 rounded-full font-sans text-xs md:text-sm font-bold border border-border-card text-foreground-primary hover:border-accent-primary hover:text-accent-primary transition-colors no-underline"
+          >
+            Browse Archive &rarr;
+          </a>
+        </div>
+      </section>
     </div>
   </main>
 </Layout>

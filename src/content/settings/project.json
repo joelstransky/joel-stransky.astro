@@ -1,11 +1,10 @@
 {
-  "project_tags": ["Branding", "Photography", "Design"],
+  "project_tags": ["Design Systems", "UI Platform", "Architecture"],
   "socials": [
     {
       "target": "_blank",
-      "name": "&#120143;",
-      "link": "httpS://twitter.com/joelstransky"
+      "name": "X",
+      "link": "https://x.com/joelstransky"
     }
-    
   ]
 }

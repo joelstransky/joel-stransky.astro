@@ -1,0 +1,30 @@
+---
+title: "Konami Gaming: Embedded Chromium & Modern React DX in Legacy Java"
+date: 2026-08-10
+description: "Replaced 20-year-old Java thick-client UIs with React and an open-source embedded Chromium host—eliminating per-seat Oracle WebView licensing costs and integrating React & Redux DevTools inside the Java app."
+image: 'assets/case-studies/konami-embedded-chromium.png'
+tag: [React, Redux, TypeScript, Embedded Chromium, Java, CI/CD]
+layoutType: article
+---
+
+## Problem
+
+At **Konami Gaming Inc.**, core enterprise casino-management tools still relied on 20-year-old Java thick-client interfaces. Modernizing the UI with web technologies inside the existing Java desktop shell presented two major hurdles:
+
+- **Prohibitive per-seat licensing:** Commercial embedded browser options (Oracle WebView licensing) carried substantial per-seat costs across deployments.
+- **Poor developer experience inside desktop hosts:** Embedding a web UI inside a legacy Java host often strips away the modern debugging tools frontend engineers depend on—slowing iteration and making state bugs painful to diagnose.
+
+## Architecture
+
+As resident React lead, I researched, integrated, and standardized an open-source browser host bridge inside the existing Java application:
+
+1. **Open-Source Embedded Chromium Host:** Replaced legacy Java views with a modern **React + Redux + TypeScript** frontend running inside an open-source embedded Chromium integration framework, eliminating per-seat Oracle WebView licensing fees.
+2. **Java ↔ JavaScript Interop Bridge:** Established clean communication boundaries between the Java thick-client runtime and the React/Redux UI layer so legacy backend capabilities remained intact during incremental UI modernization.
+3. **In-Host React & Redux DevTools:** Wired full **React DevTools** and **Redux DevTools** directly into the embedded Chromium environment inside the Java application—giving engineers live component-tree inspection, prop debugging, and Redux state time-travel without leaving the desktop host.
+4. **CI/CD Standardization:** Standardized frontend build pipelines and deployment workflows so modern React modules shipped reliably alongside the legacy Java stack.
+
+## Outcome
+
+- Modernized 20-year-old Java thick-client interfaces with a maintainable React/Redux UI layer.
+- Eliminated per-seat Oracle WebView licensing costs via an open-source embedded Chromium architecture.
+- Raised team velocity and debugging clarity by delivering full React DevTools and Redux DevTools directly inside the Java desktop client.
